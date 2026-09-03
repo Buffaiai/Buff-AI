@@ -32,11 +32,10 @@ export default function FeaturedVideoSection() {
           <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div className="liquid-glass rounded-2xl p-6 md:p-8 max-w-md">
               <p className="text-white/50 text-xs tracking-widest uppercase mb-3">
-                Our Approach
+                我们的方法
               </p>
               <p className="text-white text-sm md:text-base leading-relaxed">
-                We believe in the power of curiosity-driven exploration. Every project
-                starts with a question, and every answer opens a new door to innovation.
+                我们坚信好奇心驱动探索的力量。每个项目都始于一个问题，而每一个答案都为创新开启新的大门。
               </p>
             </div>
 
@@ -45,7 +44,7 @@ export default function FeaturedVideoSection() {
               whileTap={{ scale: 0.95 }}
               className="liquid-glass rounded-full px-8 py-3 text-white text-sm font-medium self-start md:self-auto"
             >
-              Explore more
+              探索更多
             </motion.button>
           </div>
         </motion.div>

@@ -23,10 +23,10 @@ export default function AboutSection() {
           transition={{ duration: 0.8, delay: 0.1 }}
           className="font-['Instrument_Serif'] text-4xl md:text-6xl lg:text-7xl text-white leading-[1.1] tracking-tight mt-6"
         >
-          Pioneering <em className="italic text-white/60">ideas</em> for
+          为 <em className="italic text-white/60">那些能够创造、建设和激励他人的思想家们提供</em> 开创性的
           <br className="hidden md:block" />{' '}
           <em className="italic text-white/60">
-            minds that then create, build, and inspire.
+            理念
           </em>
         </motion.h2>
       </div>

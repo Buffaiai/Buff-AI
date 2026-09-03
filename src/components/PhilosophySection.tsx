@@ -45,13 +45,10 @@ export default function PhilosophySection() {
           >
             <div>
               <p className="text-white/40 text-xs tracking-widest uppercase mb-4">
-                Choose your space
+                选择你的空间
               </p>
               <p className="text-white/70 text-base md:text-lg leading-relaxed">
-                Every meaningful breakthrough begins at the intersection of disciplined
-                strategy and remarkable creative vision. We operate at that crossroads,
-                turning bold thinking into tangible outcomes that move people and
-                reshape industries.
+                每一次意义深远的突破都源于严谨的战略与卓越的创意愿景的交汇。我们正是在这十字路口运作，将大胆的构想转化为切实可行的成果，从而感动人心，重塑行业格局。
               </p>
             </div>
 
@@ -59,12 +56,10 @@ export default function PhilosophySection() {
 
             <div>
               <p className="text-white/40 text-xs tracking-widest uppercase mb-4">
-                Shape the future
+                塑造未来
               </p>
               <p className="text-white/70 text-base md:text-lg leading-relaxed">
-                We believe that the best work emerges when curiosity meets conviction.
-                Our process is designed to uncover hidden opportunities and translate
-                them into experiences that resonate long after the first impression.
+                我们相信，当好奇心与信念相遇，便能诞生最优秀的作品。我们的流程旨在发掘隐藏的机遇，并将它们转化为能够经久不衰、令人回味无穷的体验。
               </p>
             </div>
           </motion.div>
