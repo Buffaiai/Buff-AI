@@ -84,7 +84,7 @@ export default function Index() {
             </a>
           ))}
         </nav>
-        <a className="nxl-pill nxl-pill-nav" href="#">
+        <a className="nxl-pill nxl-pill-nav" href="https://sub.buffapi.cn">
           <span>Get Started</span>
         </a>
         <button
@@ -110,7 +110,7 @@ export default function Index() {
           ))}
         </ul>
         <div className="nxl-menu-foot">
-          <a className="nxl-pill nxl-menu-cta" href="#">
+          <a className="nxl-pill nxl-menu-cta" href="https://sub.buffapi.cn">
             <span>Get Started</span>
           </a>
           <a className="nxl-menu-ghost" href="#">
@@ -129,7 +129,7 @@ export default function Index() {
           <span>ship, and scale AI systems with confidence.</span>
         </p>
         <div className="nxl-actions">
-          <a className="nxl-pill nxl-pill-cta" href="#">
+          <a className="nxl-pill nxl-pill-cta" href="https://sub.buffapi.cn">
             <span>Get Started</span>
           </a>
           <a className="nxl-ghost" href="#">
