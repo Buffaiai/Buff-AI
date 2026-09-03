@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
+import LazyVideo from './LazyVideo';
 
 const SERVICES = [
   {
@@ -48,14 +49,9 @@ export default function ServicesSection() {
               className="liquid-glass rounded-3xl overflow-hidden group"
             >
               <div className="relative aspect-video overflow-hidden">
-                <video
+                <LazyVideo
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   src={service.video}
-                  muted
-                  autoPlay
-                  loop
-                  playsInline
-                  preload="auto"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
               </div>

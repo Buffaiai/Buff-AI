@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import LazyVideo from './LazyVideo';
 
 const VIDEO_URL = '/videos/featured.mp4';
 
@@ -17,14 +18,9 @@ export default function FeaturedVideoSection() {
           transition={{ duration: 0.9 }}
           className="relative rounded-3xl overflow-hidden aspect-video"
         >
-          <video
+          <LazyVideo
             className="w-full h-full object-cover"
             src={VIDEO_URL}
-            muted
-            autoPlay
-            loop
-            playsInline
-            preload="auto"
           />
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />

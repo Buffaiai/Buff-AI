@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import LazyVideo from './LazyVideo';
 
 const VIDEO_URL = '/videos/philosophy.mp4';
 
@@ -26,14 +27,9 @@ export default function PhilosophySection() {
             transition={{ duration: 0.8 }}
             className="rounded-3xl overflow-hidden aspect-[4/3]"
           >
-            <video
+            <LazyVideo
               className="w-full h-full object-cover"
               src={VIDEO_URL}
-              muted
-              autoPlay
-              loop
-              playsInline
-              preload="auto"
             />
           </motion.div>
 
