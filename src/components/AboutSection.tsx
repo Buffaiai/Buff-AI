@@ -24,7 +24,7 @@ export default function AboutSection() {
           className="font-['Instrument_Serif'] text-4xl md:text-6xl lg:text-7xl text-white leading-[1.1] tracking-tight mt-6"
         >
           为 <em className="italic text-white/60">那些能够创造、建设和激励他人的思想家们提供</em> 开创性的
-          <br className="hidden md:block" />{' '}
+          {/* <br className="hidden md:block" />{' '} */}
           <em className="italic text-white/60">
             理念
           </em>

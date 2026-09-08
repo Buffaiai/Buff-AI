@@ -3,7 +3,7 @@ import './hero.css';
 
 const VIDEO_URL = '/videos/hero.mp4';
 
-const NAV_LINKS = ['About', 'Features', 'FAQ', 'Contact'];
+const NAV_LINKS = ['首页', '文档', 'Skill', '关于'];
 
 function BrandMark() {
   return (
