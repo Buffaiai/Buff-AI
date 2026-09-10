@@ -85,9 +85,9 @@
 .nxl-brand {
   position: absolute;
   left: calc(75 * var(--u));
-  top: calc(34 * var(--u));
-  width: calc(30 * var(--u));
-  height: calc(34 * var(--u));
+  top: calc(29 * var(--u));
+  width: calc(38 * var(--u));
+  height: calc(44 * var(--u));
   display: block;
   z-index: 20;
 }
@@ -441,8 +441,8 @@
 
   .nxl-brand {
     position: static;
-    width: calc(25 * var(--u));
-    height: calc(28 * var(--u));
+    width: calc(31 * var(--u));
+    height: calc(35 * var(--u));
   }
 
   .nxl-headline {
