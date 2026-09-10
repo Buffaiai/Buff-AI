@@ -105,8 +105,8 @@
   transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
-  font-size: calc(19 * var(--u));
-  font-weight: 400;
+  font-size: calc(26 * var(--u));
+  font-weight: 500;
   color: var(--nav);
   white-space: nowrap;
   z-index: 20;
@@ -115,6 +115,11 @@
 .nxl-links a {
   color: var(--nav);
   text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.nxl-links a:hover {
+  opacity: 0.6;
 }
 
 .nxl-links a:nth-child(2) { margin-left: calc(24.5 * var(--u)); }

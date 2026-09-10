@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import './hero.css';
 
 const VIDEO_URL = '/videos/hero.mp4';
 
-const NAV_LINKS = ['首页', '文档', 'Skill', '关于'];
+const NAV_LINKS = [
+  { label: '首页', path: '/' },
+  { label: '创视界', path: '#' },
+  { label: 'Skill', path: '/skill' },
+  { label: '关于', path: '/about' },
+];
 
 function BrandMark() {
   return (
@@ -74,14 +80,14 @@ export default function Index() {
       </div>
 
       <header className="nxl-topbar">
-        <a className="nxl-brand" href="#" aria-label="Home">
+        <Link className="nxl-brand" to="/" aria-label="Home">
           <BrandMark />
-        </a>
+        </Link>
         <nav className="nxl-links" aria-label="Primary">
           {NAV_LINKS.map((link) => (
-            <a key={link} href="#">
-              {link}
-            </a>
+            <Link key={link.label} to={link.path}>
+              {link.label}
+            </Link>
           ))}
         </nav>
         <a className="nxl-pill nxl-pill-nav" href="https://sub.buffapi.cn">
@@ -102,10 +108,10 @@ export default function Index() {
         <p className="nxl-menu-eyebrow">Menu</p>
         <ul className="nxl-menu-list">
           {NAV_LINKS.map((link) => (
-            <li key={link}>
-              <a href="#" onClick={() => setOpen(false)}>
-                {link}
-              </a>
+            <li key={link.label}>
+              <Link to={link.path} onClick={() => setOpen(false)}>
+                {link.label}
+              </Link>
             </li>
           ))}
         </ul>
@@ -113,9 +119,9 @@ export default function Index() {
           <a className="nxl-pill nxl-menu-cta" href="https://sub.buffapi.cn">
             <span>Get Started</span>
           </a>
-          <a className="nxl-menu-ghost" href="#">
+          <Link className="nxl-menu-ghost" to="/">
             View Architecture
-          </a>
+          </Link>
         </div>
       </nav>
 
@@ -132,9 +138,9 @@ export default function Index() {
           <a className="nxl-pill nxl-pill-cta" href="https://sub.buffapi.cn">
             <span>Get Started</span>
           </a>
-          <a className="nxl-ghost" href="#">
+          <Link className="nxl-ghost" to="/">
             View Architecture
-          </a>
+          </Link>
         </div>
       </div>
 

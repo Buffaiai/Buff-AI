@@ -1,18 +1,15 @@
-import Index from './Index';
-import AboutSection from '@/components/AboutSection';
-import FeaturedVideoSection from '@/components/FeaturedVideoSection';
-import PhilosophySection from '@/components/PhilosophySection';
-import ServicesSection from '@/components/ServicesSection';
+import { Routes, Route } from 'react-router-dom';
+import HomePage from '@/pages/HomePage';
+import SkillPage from '@/pages/SkillPage';
+import AboutPage from '@/pages/AboutPage';
 
 function App() {
   return (
-    <main className="bg-black">
-      <Index />
-      <AboutSection />
-      <FeaturedVideoSection />
-      <PhilosophySection />
-      <ServicesSection />
-    </main>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/skill" element={<SkillPage />} />
+      <Route path="/about" element={<AboutPage />} />
+    </Routes>
   );
 }
 
