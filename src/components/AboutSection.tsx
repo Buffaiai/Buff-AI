@@ -14,7 +14,7 @@ export default function AboutSection() {
           transition={{ duration: 0.6 }}
           className="text-white/40 text-sm tracking-widest uppercase"
         >
-          About Us
+          关于我们
         </motion.p>
 
         <motion.h2
@@ -23,11 +23,8 @@ export default function AboutSection() {
           transition={{ duration: 0.8, delay: 0.1 }}
           className="font-['Instrument_Serif'] text-4xl md:text-6xl lg:text-7xl text-white leading-[1.1] tracking-tight mt-6"
         >
-          为 <em className="italic text-white/60">那些能够创造、建设和激励他人的思想家们提供</em> 开创性的
-          {/* <br className="hidden md:block" />{' '} */}
-          <em className="italic text-white/60">
-            理念
-          </em>
+          以 <em className="italic text-white/60">智能 API 中转与 AIGC 技术</em>，<br className="hidden md:block" />
+          释放 <em className="italic text-white/60">AI 的无限可能</em>
         </motion.h2>
       </div>
     </section>

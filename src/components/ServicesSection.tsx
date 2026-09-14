@@ -6,17 +6,19 @@ import LazyVideo from './LazyVideo';
 const SERVICES = [
   {
     video: '/videos/services-1.mp4',
-    tag: 'Strategy',
-    title: 'Research & Insight',
+    tag: 'API 中转',
+    title: '智能 API 中转引擎',
     description:
-      'We dig deep into data, culture, and human behavior to surface the insights that drive meaningful, lasting change.',
+      '聚合主流大模型 API，统一调度、负载均衡、自动故障转移，为业务提供稳定、低延迟的 AI 接口服务。',
+    link: 'https://sub.buffapi.cn/',
   },
   {
     video: '/videos/services-2.mp4',
-    tag: 'Craft',
-    title: 'Design & Execution',
+    tag: 'AIGC',
+    title: 'AIGC 全栈解决方案',
     description:
-      'From concept to launch, we obsess over every detail to deliver experiences that feel effortless and look extraordinary.',
+      '从提示词工程到工作流编排，覆盖文生图、图生视频、智能对话等场景，助力企业快速落地 AI 应用。',
+    link: 'https://aigc.buffapi.cn/',
   },
 ];
 
@@ -34,9 +36,9 @@ export default function ServicesSection() {
           className="flex items-end justify-between mb-12 md:mb-16"
         >
           <h2 className="font-['Instrument_Serif'] text-3xl md:text-5xl text-white tracking-tight">
-            What we do
+            核心能力
           </h2>
-          <span className="text-white/40 text-sm hidden md:block">Our services</span>
+          <span className="text-white/40 text-sm hidden md:block">平台服务</span>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
@@ -61,9 +63,12 @@ export default function ServicesSection() {
                   <span className="uppercase tracking-widest text-white/40 text-xs">
                     {service.tag}
                   </span>
-                  <span className="liquid-glass rounded-full p-2 text-white">
+                  <a
+                    href={service.link}
+                    className="liquid-glass rounded-full p-2 text-white transition-colors hover:text-white/70"
+                  >
                     <ArrowUpRight className="w-4 h-4" />
-                  </span>
+                  </a>
                 </div>
                 <h3 className="text-white text-xl md:text-2xl mb-3 tracking-tight">
                   {service.title}
