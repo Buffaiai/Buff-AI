@@ -103,28 +103,22 @@ export default function Index() {
           <a className="nxl-pill nxl-menu-cta" href="https://sub.buffapi.cn/login">
             <span>Get Started</span>
           </a>
-          <Link className="nxl-menu-ghost" to="/">
-            View Architecture
-          </Link>
         </div>
       </nav>
 
       <div className="nxl-hero">
         <h1 className="nxl-headline">
-          <span>The Next Layer</span>
-          <span>of Intelligence</span>
+          <span>驱动 AI 的</span>
+          <span>下一代基础设施</span>
         </h1>
         <p className="nxl-sub">
-          <span>A unified infrastructure platform to help teams build,</span>
-          <span>ship, and scale AI systems with confidence.</span>
+          <span>智能 API 中转与 AIGC 全栈引擎，</span>
+          <span>让 AI 能力触手可及、随需而动。</span>
         </p>
         <div className="nxl-actions">
           <a className="nxl-pill nxl-pill-cta" href="https://sub.buffapi.cn/login">
             <span>Get Started</span>
           </a>
-          <Link className="nxl-ghost" to="/">
-            View Architecture
-          </Link>
         </div>
       </div>
 
