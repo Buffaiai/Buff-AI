@@ -67,7 +67,7 @@ export default function Index() {
           )}
         </nav>
         <a className="nxl-pill nxl-pill-nav" href="https://sub.buffapi.cn/login">
-          <span>Get Started</span>
+          <span>立即开始</span>
         </a>
         <button
           className="nxl-burger"
@@ -101,7 +101,7 @@ export default function Index() {
         </ul>
         <div className="nxl-menu-foot">
           <a className="nxl-pill nxl-menu-cta" href="https://sub.buffapi.cn/login">
-            <span>Get Started</span>
+            <span>立即开始</span>
           </a>
         </div>
       </nav>
@@ -117,7 +117,7 @@ export default function Index() {
         </p>
         <div className="nxl-actions">
           <a className="nxl-pill nxl-pill-cta" href="https://sub.buffapi.cn/login">
-            <span>Get Started</span>
+            <span>立即开始</span>
           </a>
         </div>
       </div>
