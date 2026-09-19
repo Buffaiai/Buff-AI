@@ -8,7 +8,7 @@ const NAV_LINKS = [
   { label: '首页', path: '/' },
   { label: '创视界', path: 'https://aigc.buffapi.cn/' },
   { label: 'Skill', path: '/skill' },
-  { label: '关于', path: '/about' },
+  { label: '关于', path: 'https://love.buffapi.cn/' },
 ];
 
 function BrandMark() {
