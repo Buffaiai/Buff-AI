@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom';
 import HomePage from '@/pages/HomePage';
 import SkillPage from '@/pages/SkillPage';
 import AboutPage from '@/pages/AboutPage';
+import CtaFooter from '@/components/CtaFooter';
 
 function App() {
   return (
@@ -9,6 +10,14 @@ function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/skill" element={<SkillPage />} />
       <Route path="/about" element={<AboutPage />} />
+      <Route
+        path="/cta-preview"
+        element={
+          <main className="bg-black min-h-screen">
+            <CtaFooter />
+          </main>
+        }
+      />
     </Routes>
   );
 }
