@@ -19,9 +19,11 @@ const SUGGESTIONS = [
   '帮我写一段温馨的生日祝福',
 ];
 
-// Worker 地址:本地开发用 wrangler dev (8787);生产构建通过 VITE_WORKER_URL 注入
-const WORKER_URL =
-  (import.meta.env.VITE_WORKER_URL as string | undefined) ?? 'http://localhost:8787';
+// 接口地址:
+// - 线上 AI 独立站:同域相对路径 /api/chat(构建时注入,无跨域问题)
+// - 本地开发:默认 wrangler dev (8787),可用 VITE_API_URL 覆盖
+const API_URL =
+  (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8787';
 
 export default function BuffAiPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -87,7 +89,7 @@ export default function BuffAiPage() {
     abortRef.current = controller;
 
     try {
-      const res = await fetch(WORKER_URL, {
+      const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ model, messages: payloadMessages, stream: true }),
