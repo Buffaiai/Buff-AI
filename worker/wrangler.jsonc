@@ -5,7 +5,7 @@
   "compatibility_date": "2026-09-20",
   "observability": { "enabled": true },
   "vars": {
-    // 允许调用本 Worker 的来源,多个用逗号分隔;生产域名确定后在此更新
-    "ALLOWED_ORIGINS": "http://localhost:5179,http://localhost:8787"
+    // 允许调用本 Worker 的来源,多个用逗号分隔
+    "ALLOWED_ORIGINS": "https://ai.buffapi.cn,https://buffapi.cn,https://www.buffapi.cn,http://localhost:5179,http://localhost:8787"
   }
 }

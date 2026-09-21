@@ -7,7 +7,7 @@ const VIDEO_URL = '/videos/hero.mp4';
 const NAV_LINKS = [
   { label: '首页', path: '/' },
   { label: '创视界', path: 'https://aigc.buffapi.cn/' },
-  { label: 'BuffAI', path: '/buffai' },
+  { label: 'BuffAI', path: 'https://ai.buffapi.cn/' },
   { label: 'Skill', path: '/skill' },
   { label: '关于', path: 'https://love.buffapi.cn/' },
 ];

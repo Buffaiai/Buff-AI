@@ -5,7 +5,18 @@ import AboutPage from '@/pages/AboutPage';
 import BuffAiPage from '@/pages/BuffAiPage';
 import CtaFooter from '@/components/CtaFooter';
 
+// AI 独立站:该域名下所有路径都直接是对话页面
+const IS_AI_HOST = window.location.hostname === 'ai.buffapi.cn';
+
 function App() {
+  if (IS_AI_HOST) {
+    return (
+      <Routes>
+        <Route path="*" element={<BuffAiPage />} />
+      </Routes>
+    );
+  }
+
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
