@@ -174,13 +174,41 @@ server {
 }
 NGINX
 
-echo "===== 7. 校验并热加载 OpenResty ====="
+echo "===== 7. 预检:修复其他站点缺失的证书引用(否则全局校验失败)====="
+# 遍历所有站点配置,检查 ssl_certificate / ssl_certificate_key 指向的文件
+# 是否存在于容器内;缺失则在宿主机对应位置生成自签名证书补齐
+for conf in "$CONF_D"/*.conf; do
+  [ -f "$conf" ] || continue
+  c="$(grep -E '^[[:space:]]*ssl_certificate[[:space:]]' "$conf" | head -1 \
+      | sed -E 's/^[[:space:]]*ssl_certificate[[:space:]]+([^;]+);.*/\1/' || true)"
+  k="$(grep -E '^[[:space:]]*ssl_certificate_key[[:space:]]' "$conf" | head -1 \
+      | sed -E 's/^[[:space:]]*ssl_certificate_key[[:space:]]+([^;]+);.*/\1/' || true)"
+  [ -n "$c" ] || continue
+  if docker exec "$OR_CONTAINER" test -e "$c" 2>/dev/null && \
+     { [ -z "$k" ] || docker exec "$OR_CONTAINER" test -e "$k" 2>/dev/null; }; then
+    continue
+  fi
+  # 仅处理位于网站目录(/www)内的路径
+  if [[ "$c" != ${WWW_DEST}/* ]]; then
+    echo "⚠ 站点 $(basename "$conf") 证书缺失且不在可修复路径: ${c}"
+    continue
+  fi
+  host_c="${WWW_HOST}${c#${WWW_DEST}}"
+  host_k="${WWW_HOST}${k#${WWW_DEST}}"
+  mkdir -p "$(dirname "$host_c")"
+  openssl req -x509 -newkey rsa:2048 -nodes \
+    -keyout "$host_k" -out "$host_c" -days 3650 \
+    -subj "/CN=$(basename "$conf" .conf)" >/dev/null 2>&1
+  echo "✓ 已补齐 $(basename "$conf") 的自签名证书: ${c}"
+done
+
+echo "===== 8. 校验并热加载 OpenResty ====="
 docker exec "$OR_CONTAINER" openresty -t
 docker exec "$OR_CONTAINER" openresty -s reload
 echo "✓ OpenResty 已重载"
 
 sleep 2
-echo "===== 8. 健康检查 ====="
+echo "===== 9. 健康检查 ====="
 docker exec "$PROXY_NAME" wget -qO- "http://127.0.0.1:${PROXY_PORT}/api/health" || true
 echo ""
 echo "===== 安装完成 ====="
