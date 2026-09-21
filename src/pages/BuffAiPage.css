@@ -18,15 +18,10 @@
   --h1-fs: 36.25;
   --display-ls: 0.0018em;
   --body-ls: 0.007em;
-  --label-ls: normal;
-  --model-ls: normal;
   --w-regular: 400;
   --w-display-wght: 410;
-  --w-medium: 500;
-  --w-semibold: 600;
   --w-display: var(--w-display-wght);
   --w-body: var(--w-regular);
-  --w-label: var(--w-medium);
   --w-model: var(--w-regular);
 
   /* Composer */
@@ -38,12 +33,6 @@
   --ph-x: 452;
   --ph-y: 446;
   --ph-fs: 9.97;
-  --chips-x: 444;
-  --chips-y: 505;
-  --chip-h: 30;
-  --chip-r: 9;
-  --chip-fs: 9.0;
-  --chip-gap: 5.5;
   --son-fs: 10.4;
   --son-top: 15.5;
   --chev-gap: 6.2;
@@ -133,6 +122,8 @@
 /* COMPOSER CARD */
 .buff-ai .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: calc(var(--card-w) * var(--u));
   height: calc(var(--card-h) * var(--u));
   border-radius: calc(var(--card-r) * var(--u));
@@ -143,12 +134,19 @@
     inset 0 0 0 1px rgba(214, 228, 255, .14),
     0 calc(22 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, .30);
   margin-right: calc(3 * var(--u));
+  overflow: hidden;
+}
+/* textarea 聚焦时:橙色框画在 card 内边缘 */
+.buff-ai .card:focus-within {
+  box-shadow:
+    inset 0 0 0 2px #F8B285,
+    0 calc(22 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, .30);
 }
 .buff-ai .ph {
-  position: absolute;
-  left: calc((452 - 425) * var(--u));
-  top: calc((446 - 413) * var(--u));
-  right: calc(24 * var(--u));
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
   color: #fff;
   font-size: calc(var(--ph-fs) * var(--u));
   font-weight: 400;
@@ -156,78 +154,45 @@
   letter-spacing: var(--body-ls);
   resize: none;
   outline: none;
-  overflow: hidden;
-  white-space: nowrap;
+  overflow-y: auto;
+  /* 顶部/左侧对齐原占位位置,底部留出 toolbar 空间 */
+  padding:
+    calc((446 - 413) * var(--u))
+    calc(24 * var(--u))
+    calc(12 * var(--u))
+    calc((452 - 425) * var(--u));
   z-index: 2;
 }
 .buff-ai .ph::placeholder {
   color: #8B8C8E;
   opacity: 1;
 }
-.buff-ai .ph:focus {
-  white-space: normal;
-  overflow-y: auto;
+
+/* TOOLBAR —— flex 普通流,贴 card 底部 */
+.buff-ai .tools {
+  position: relative;
+  flex: none;
+  width: 100%;
+  z-index: 3;
+  padding:
+    0
+    calc(14 * var(--u))
+    calc(12 * var(--u))
+    calc((444 - 425) * var(--u));
 }
 
-/* TOOLBAR */
-.buff-ai .tools {
-  position: absolute;
-  left: calc((444 - 425) * var(--u));
-  top: calc((505 - 413) * var(--u));
-  height: calc(var(--chip-h) * var(--u));
-  right: calc((425 + 708 - 1134) * var(--u));
-}
-.buff-ai .chips {
+/* RIGHT CLUSTER —— flex 行,整体靠右 */
+.buff-ai .right {
+  position: static;
   display: flex;
   align-items: center;
-  gap: calc(var(--chip-gap) * var(--u));
-  height: 100%;
+  justify-content: flex-end;
+  gap: calc(14 * var(--u));
+  width: 100%;
 }
-.buff-ai .chip {
-  display: inline-flex;
-  align-items: center;
-  height: calc(var(--chip-h) * var(--u));
-  border-radius: calc(var(--chip-r) * var(--u));
-  padding: 0 calc(var(--pl) * var(--u));
-  gap: calc(var(--ig) * var(--u));
-  font-size: calc(var(--chip-fs) * var(--u));
-  font-weight: var(--w-label);
-  color: #909093;
-  line-height: 1;
-  width: calc(var(--cw) * var(--u));
-  background: linear-gradient(180deg,
-    rgba(255, 255, 255, .088) 0%,
-    rgba(255, 255, 255, .050) 45%,
-    rgba(255, 255, 255, .038) 100%);
-  border: 1px solid rgba(255, 255, 255, .05);
-  transition: background .18s ease, color .18s ease;
-  cursor: pointer;
-}
-.buff-ai .chip:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .07));
-  color: #c8c8cb;
-}
-.buff-ai .chip svg {
-  width: calc(var(--iw) * var(--u));
-  height: auto;
-  flex: none;
-}
-.buff-ai .chip span {
-  transform: translateY(calc(2 * var(--u)));
-  white-space: nowrap;
-}
-
-/* RIGHT CLUSTER — absolute, not flex-centered */
-.buff-ai .right {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.buff-ai .right > * { position: absolute; pointer-events: auto; }
 
 .buff-ai .model {
-  left: calc(510.2 * var(--u));
-  top: calc(15.5 * var(--u));
+  position: static;
   font-size: calc(var(--son-fs) * var(--u));
   font-weight: 400;
   color: #98999C;
@@ -244,8 +209,7 @@
 }
 
 .buff-ai .attach {
-  left: calc(599.15 * var(--u));
-  top: calc(10.14 * var(--u));
+  position: static;
   color: #A9AAAD;
   display: inline-flex;
   align-items: center;
@@ -262,8 +226,7 @@
 .buff-ai .attach:hover { color: #fff; }
 
 .buff-ai .send {
-  left: calc(640 * var(--u));
-  top: calc(2 * var(--u));
+  position: static;
   width: calc(var(--send-d) * var(--u));
   height: calc(var(--send-d) * var(--u));
   border-radius: 50%;
@@ -283,12 +246,6 @@
 .buff-ai .send:hover { filter: brightness(1.07); }
 .buff-ai .send:active { transform: scale(.95); }
 
-.buff-ai :focus-visible {
-  outline: 2px solid #F8B285;
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
 /* ENTRANCE ANIMATIONS */
 @keyframes e-focus        { from { opacity: 0; transform: translateY(calc(14 * var(--u))); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes e-panel        { from { opacity: 0; transform: translateY(calc(18 * var(--u))) scale(.985); } to { opacity: 1; transform: none; } }
@@ -298,7 +255,6 @@
 .buff-ai.anim .h1           { animation: e-focus       1.00s var(--e-primary) .30s both; will-change: transform, opacity; }
 .buff-ai.anim .card         { animation: e-panel       .90s var(--e-primary) .62s both; will-change: transform, opacity; }
 .buff-ai.anim .ph           { animation: e-populate    .50s var(--e-soft)    .88s both; }
-.buff-ai.anim .chips        { animation: e-populate    .50s var(--e-soft)    .94s both; }
 .buff-ai.anim .right        { animation: e-populate    .50s var(--e-soft)   1.00s both; }
 .buff-ai.anim .send         { animation: e-send        .50s var(--e-primary) 1.00s both; }
 
@@ -320,66 +276,21 @@
   .buff-ai .card {
     width: min(100%, clamp(516px, 74vw, 760px));
     height: auto;
+    min-height: clamp(150px, 30vh, 240px);
     margin-right: 0;
-    padding: clamp(15px, 1.9vw, 24px);
     border-radius: clamp(17px, 2.1vw, 26px);
-    display: flex;
-    flex-direction: column;
-    gap: clamp(20px, 3.2vh, 44px);
   }
   .buff-ai .ph {
-    position: static;
-    white-space: normal;
-    font-size: clamp(11px, 1.35vw, 14px);
-    line-height: 1.4;
-    right: auto;
-    top: auto;
-    left: auto;
+    font-size: clamp(13px, 1.35vw, 15px);
+    padding: 16px 20px 8px;
   }
-  .buff-ai .tools {
-    position: static;
-    height: auto;
-    right: auto;
-    top: auto;
-    left: auto;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: clamp(10px, 1.4vw, 18px);
-  }
-  .buff-ai .chips { flex-wrap: nowrap; gap: clamp(6px, 0.85vw, 10px); }
-  .buff-ai .chip {
-    width: auto;
-    height: clamp(29px, 3.4vh, 34px);
-    padding: 0 clamp(7px, 1vw, 13px);
-    font-size: clamp(9.6px, 1.12vw, 12.5px);
-  }
-  .buff-ai .chip svg { width: clamp(10px, 1.2vw, 14px); }
-  .buff-ai .right {
-    position: static;
-    display: flex;
-    align-items: center;
-    margin-left: auto;
-    gap: 0;
-  }
-  .buff-ai .right > * { position: static; }
-  .buff-ai .model {
-    font-size: clamp(9.8px, 1.12vw, 12.5px);
-    top: auto;
-    left: auto;
-  }
-  .buff-ai .model .chev { width: clamp(7px, 0.9vw, 10px); }
-  .buff-ai .attach { margin-left: clamp(9px, 1.4vw, 20px); top: auto; left: auto; }
-  .buff-ai .attach svg { width: clamp(18px, 2.2vw, 22px); }
-  .buff-ai .send {
-    margin-left: clamp(9px, 1.3vw, 18px);
-    width: clamp(32px, 3.5vw, 38px);
-    height: clamp(32px, 3.5vw, 38px);
-    top: auto;
-    left: auto;
-  }
-  .buff-ai .send svg { width: clamp(10px, 1.2vw, 13px); }
+  .buff-ai .tools { padding: 0 16px 12px; }
+  .buff-ai .right { gap: 14px; }
+  .buff-ai .model { font-size: clamp(11px, 1.2vw, 13px); }
+  .buff-ai .model .chev { width: 8px; }
+  .buff-ai .attach svg { width: 20px; }
+  .buff-ai .send { width: 38px; height: 38px; }
+  .buff-ai .send svg { width: 12px; }
 }
 
 /* COMPACT / MOBILE */
@@ -404,52 +315,19 @@
     width: 100%;
     max-width: 600px;
     height: auto;
+    min-height: clamp(150px, 28vh, 220px);
     margin-right: 0;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(16px, 4.6vh, 34px);
-    padding: clamp(13px, 3.4vw, 18px);
   }
   .buff-ai .ph {
-    position: static;
-    right: auto;
-    top: auto;
-    left: auto;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: clamp(9.4px, 2.95vw, 14px);
+    font-size: clamp(13px, 3.4vw, 15px);
+    padding: 14px 16px 8px;
   }
-  .buff-ai .tools {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    position: static;
-    right: auto;
-    top: auto;
-    left: auto;
-    height: auto;
-  }
-  .buff-ai .chips { flex-wrap: wrap; }
-  .buff-ai .chip {
-    width: auto;
-    padding: 0 10px;
-    height: clamp(28px, 6.5vw, 34px);
-    font-size: clamp(10px, 2.8vw, 13px);
-  }
-  .buff-ai .chip svg { width: clamp(11px, 2.8vw, 14px); }
-  .buff-ai .right {
-    position: static;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-  }
-  .buff-ai .right > * { position: static; }
-  .buff-ai .model { font-size: clamp(11px, 2.7vw, 14px); top: auto; left: auto; }
+  .buff-ai .tools { padding: 0 12px 10px; }
+  .buff-ai .right { gap: 12px; }
+  .buff-ai .model { font-size: clamp(11px, 2.7vw, 14px); }
   .buff-ai .model .chev { width: 8px; }
-  .buff-ai .attach { margin-left: auto; top: auto; left: auto; }
   .buff-ai .attach svg { width: 20px; }
-  .buff-ai .send { margin-left: 14px; width: 40px; height: 40px; top: auto; left: auto; }
+  .buff-ai .send { width: 40px; height: 40px; }
   .buff-ai .send svg { width: 13px; }
 }
 
