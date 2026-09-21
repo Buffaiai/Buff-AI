@@ -1,12 +1,12 @@
 /**
- * BuffAI — 服务器端 Agnes AI 代理(零依赖,纯 Node 内置模块)
+ * BuffAI — 多厂商 AI 代理(零依赖,纯 Node 内置模块)
  *
  * 与前端同源部署:Nginx 将 /api/ 反代到本服务(127.0.0.1:8790)。
- * - Agnes API Key 从 .env / 环境变量读取,永远不暴露到前端
- * - 仅允许免费模型(白名单),防止 Key 被用于付费模型
+ * - 各厂商 API Key 从 .env 读取,永远不暴露到前端
+ * - 支持多厂商:Agnes / DeepSeek / 通义千问 / 智谱 / Moonshot
  * - 流式 SSE 与非流式 JSON 原样透传
  *
- * 启动:node proxy.mjs   (建议用 PM2 常驻)
+ * 启动:node proxy.mjs
  */
 import http from 'node:http';
 import https from 'node:https';
@@ -30,21 +30,75 @@ try {
 const PORT = Number(process.env.PORT ?? 8790);
 const HOST = process.env.HOST ?? '127.0.0.1';
 
-const UPSTREAM_HOST = 'apihub.agnes-ai.com';
-const UPSTREAM_PATH = '/v1/chat/completions';
+// ===== 多厂商配置 =====
+// 每个厂商:host、path、env 中的密钥变量名、模型前缀
+const PROVIDERS = {
+  agnes: {
+    host: 'apihub.agnes-ai.com',
+    path: '/v1/chat/completions',
+    keyEnv: 'AGNES_API_KEY',
+    label: 'Agnes AI',
+  },
+  deepseek: {
+    host: 'api.deepseek.com',
+    path: '/v1/chat/completions',
+    keyEnv: 'DEEPSEEK_API_KEY',
+    label: 'DeepSeek',
+  },
+  qwen: {
+    host: 'dashscope.aliyuncs.com',
+    path: '/compatible-mode/v1/chat/completions',
+    keyEnv: 'QWEN_API_KEY',
+    label: '通义千问',
+  },
+  zhipu: {
+    host: 'open.bigmodel.cn',
+    path: '/api/paas/v4/chat/completions',
+    keyEnv: 'ZHIPU_API_KEY',
+    label: '智谱',
+  },
+  moonshot: {
+    host: 'api.moonshot.cn',
+    path: '/v1/chat/completions',
+    keyEnv: 'MOONSHOT_API_KEY',
+    label: 'Moonshot',
+  },
+};
 
-// 免费模型白名单(Agnes 定价页:$0 输入/输出)
-const FREE_MODELS = new Set(['agnes-2.5-flash', 'agnes-2.0-flash']);
+// ===== 模型 → 厂商路由表 =====
+// 前缀匹配:模型 ID 以指定前缀开头则路由到对应厂商
+const MODEL_ROUTES = [
+  // DeepSeek
+  { prefix: 'deepseek', provider: 'deepseek' },
+  // 通义千问
+  { prefix: 'qwen', provider: 'qwen' },
+  // 智谱 GLM
+  { prefix: 'glm', provider: 'zhipu' },
+  { prefix: 'chatglm', provider: 'zhipu' },
+  // Moonshot / Kimi
+  { prefix: 'moonshot', provider: 'moonshot' },
+  { prefix: 'kimi', provider: 'moonshot' },
+  // Agnes(默认)
+  { prefix: 'agnes', provider: 'agnes' },
+];
+
+function routeProvider(modelId) {
+  for (const r of MODEL_ROUTES) {
+    if (modelId.startsWith(r.prefix)) return r.provider;
+  }
+  return 'agnes'; // 默认走 Agnes
+}
+
 const DEFAULT_MODEL = 'agnes-2.5-flash';
 
-// 允许跨域调用本接口的来源(给主站 buffapi.cn/buffai 兜底)
+// 允许跨域调用本接口的来源
 const ALLOWED_ORIGINS = new Set([
   'https://ai.buffapi.cn',
   'https://buffapi.cn',
   'https://www.buffapi.cn',
 ]);
 
-const MAX_BODY = 4 * 1024 * 1024; // 4MB
+const MAX_BODY = 4 * 1024 * 1024;
 
 function sendJson(res, status, obj, origin) {
   const headers = { 'Content-Type': 'application/json; charset=utf-8' };
@@ -68,19 +122,18 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // 健康检查
+  // 健康检查:返回各厂商密钥配置状态(不泄露密钥本身)
   if (req.method === 'GET' && req.url === '/api/health') {
-    sendJson(res, 200, { ok: true, keyConfigured: !!process.env.AGNES_API_KEY }, origin);
+    const providers = {};
+    for (const [id, p] of Object.entries(PROVIDERS)) {
+      providers[id] = { label: p.label, keyConfigured: !!process.env[p.keyEnv] };
+    }
+    sendJson(res, 200, { ok: true, providers }, origin);
     return;
   }
 
   if (req.method !== 'POST' || req.url !== '/api/chat') {
     sendJson(res, 404, { error: { message: 'Not found. POST /api/chat' } }, origin);
-    return;
-  }
-
-  if (!process.env.AGNES_API_KEY) {
-    sendJson(res, 500, { error: { message: '服务器未配置 AGNES_API_KEY' } }, origin);
     return;
   }
 
@@ -111,7 +164,7 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // 只保留 role + 字符串 content,丢弃其他字段
+    // 只保留 role + 字符串 content
     const messages = rawMessages
       .filter(m =>
         m && typeof m === 'object' &&
@@ -125,9 +178,18 @@ const server = http.createServer((req, res) => {
     }
 
     const model = typeof payload.model === 'string' ? payload.model : DEFAULT_MODEL;
-    if (!FREE_MODELS.has(model)) {
-      sendJson(res, 400, {
-        error: { message: `不允许使用该模型。免费模型:${[...FREE_MODELS].join(', ')}` },
+    const providerId = routeProvider(model);
+    const provider = PROVIDERS[providerId];
+
+    if (!provider) {
+      sendJson(res, 400, { error: { message: `无法识别模型 "${model}" 对应的厂商` } }, origin);
+      return;
+    }
+
+    const apiKey = process.env[provider.keyEnv];
+    if (!apiKey) {
+      sendJson(res, 500, {
+        error: { message: `服务器未配置 ${provider.label} 的 API Key(${provider.keyEnv})` },
       }, origin);
       return;
     }
@@ -138,14 +200,14 @@ const server = http.createServer((req, res) => {
     }
     const upstreamBody = Buffer.from(JSON.stringify(upstreamBodyObj));
 
-    // ===== 请求上游 Agnes =====
+    // ===== 请求上游 =====
     const upstreamReq = https.request(
       {
-        host: UPSTREAM_HOST,
-        path: UPSTREAM_PATH,
+        host: provider.host,
+        path: provider.path,
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${process.env.AGNES_API_KEY}`,
+          'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
           'Content-Length': upstreamBody.length,
         },
@@ -154,7 +216,6 @@ const server = http.createServer((req, res) => {
         const cors = origin ? { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' } : {};
 
         if (upstreamRes.statusCode && upstreamRes.statusCode >= 400) {
-          // 收集上游错误并透传
           const errChunks = [];
           upstreamRes.on('data', c => errChunks.push(c));
           upstreamRes.on('end', () => {
@@ -167,17 +228,16 @@ const server = http.createServer((req, res) => {
           return;
         }
 
-        // 成功:流式/非流式原样透传
         res.writeHead(upstreamRes.statusCode ?? 200, {
           'Content-Type': upstreamRes.headers['content-type'] ?? 'application/json',
           'Cache-Control': 'no-cache',
-          'X-Accel-Buffering': 'no', // 告知 Nginx 不要缓冲(SSE 即时输出)
+          'X-Accel-Buffering': 'no',
           ...cors,
         });
         res.flushHeaders?.();
         upstreamRes.on('data', c => {
           res.write(c);
-          res.flush?.(); // 无压缩时为空操作,有缓冲时立即下发
+          res.flush?.();
         });
         upstreamRes.on('end', () => res.end());
         upstreamRes.on('error', () => res.destroy());
@@ -185,10 +245,9 @@ const server = http.createServer((req, res) => {
     );
 
     upstreamReq.on('error', () => {
-      sendJson(res, 502, { error: { message: '无法连接上游模型服务' } }, origin);
+      sendJson(res, 502, { error: { message: `无法连接 ${provider.label} 服务` } }, origin);
     });
 
-    // 客户端提前断开 → 中断上游
     res.on('close', () => {
       if (!res.writableEnded) upstreamReq.destroy();
     });
@@ -198,5 +257,9 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`BuffAI proxy 监听 http://${HOST}:${PORT}`);
+  console.log(`BuffAI 多厂商代理监听 http://${HOST}:${PORT}`);
+  for (const [id, p] of Object.entries(PROVIDERS)) {
+    const status = process.env[p.keyEnv] ? '✓' : '✗';
+    console.log(`  ${status} ${p.label}(${id}) — 密钥变量 ${p.keyEnv}`);
+  }
 });
