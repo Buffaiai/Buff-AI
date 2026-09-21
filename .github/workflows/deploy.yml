@@ -1,4 +1,4 @@
-name: Deploy to server
+name: Deploy
 
 on:
   push:
@@ -6,7 +6,34 @@ on:
   workflow_dispatch:
 
 jobs:
-  deploy:
+  # ===== 1. 部署 Cloudflare Worker 代理 =====
+  deploy-worker:
+    runs-on: ubuntu-latest
+    outputs:
+      worker_url: ${{ steps.discover.outputs.worker_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+
+      - name: Discover Worker URL
+        id: discover
+        run: |
+          SUB=$(curl -fsS -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
+            "https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/workers/subdomain" | jq -r '.result.subdomain')
+          URL="https://buffai-agnes-proxy.${SUB}.workers.dev"
+          echo "worker_url=${URL}" >> "$GITHUB_OUTPUT"
+          echo "Worker 地址: ${URL}"
+
+  # ===== 2. 构建前端并部署到服务器 =====
+  deploy-frontend:
+    needs: deploy-worker
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -22,6 +49,8 @@ jobs:
         run: npm ci
 
       - name: Build
+        env:
+          VITE_WORKER_URL: ${{ needs.deploy-worker.outputs.worker_url }}
         run: npm run build
 
       - name: Upload dist to server

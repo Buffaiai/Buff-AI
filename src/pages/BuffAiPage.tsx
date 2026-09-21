@@ -1,89 +1,181 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './BuffAiPage.css';
 
+type Role = 'user' | 'assistant';
+type ChatMessage = { id: number; role: Role; content: string; error?: boolean };
+
+// 免费模型(Agnes 定价页:$0 输入/输出)
+const MODELS = [
+  { id: 'agnes-2.5-flash', label: 'Agnes 2.5 Flash', hint: '最新版 · 免费' },
+  { id: 'agnes-2.0-flash', label: 'Agnes 2.0 Flash', hint: '旧版 · 免费' },
+];
+const DEFAULT_MODEL = MODELS[0].id;
+
+// 新手示例问题:点击即可直接发问,覆盖写作、知识、生活、学习等常见场景
+const SUGGESTIONS = [
+  '帮我写一份周末两日旅行计划',
+  '用大白话解释什么是人工智能',
+  '给我三个提升工作效率的方法',
+  '帮我写一段温馨的生日祝福',
+];
+
+// Worker 地址:本地开发用 wrangler dev (8787);生产构建通过 VITE_WORKER_URL 注入
+const WORKER_URL =
+  (import.meta.env.VITE_WORKER_URL as string | undefined) ?? 'http://localhost:8787';
+
 export default function BuffAiPage() {
-  const rootRef = useRef<HTMLDivElement>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [model, setModel] = useState(DEFAULT_MODEL);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [streaming, setStreaming] = useState(false);
+  const [input, setInput] = useState("");
+
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const idRef = useRef(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  // 入场动画:挂载时加 anim,2.6s 后摘除(尊重 reduced-motion)
+  // 新消息/流式更新时滚动到底部
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages]);
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    root.classList.add('anim');
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      root.classList.remove('anim');
+  // 点击下拉框外部关闭
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
     };
-    const timer = window.setTimeout(finish, 2600);
-    return () => {
-      window.clearTimeout(timer);
-      root.classList.remove('anim');
-    };
-  }, []);
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [dropdownOpen]);
 
-  // 快捷键 + 点击空白聚焦 + 提交
+  // textarea 随内容自动撑高
   useEffect(() => {
     const ta = taRef.current;
-    const root = rootRef.current;
-    if (!ta || !root) return;
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+  }, [input]);
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-        e.preventDefault();
-        submitForm();
+  // 卸载时中断未完成的请求
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const stopStreaming = () => abortRef.current?.abort();
+
+  const sendMessage = async (text: string) => {
+    const prompt = text.trim();
+    if (!prompt || streaming) return;
+
+    const history: ChatMessage[] = [
+      ...messages,
+      { id: idRef.current++, role: 'user', content: prompt },
+    ];
+    const assistantId = idRef.current++;
+    setMessages([...history, { id: assistantId, role: 'assistant', content: '' }]);
+    setInput("");
+    setStreaming(true);
+
+    const payloadMessages = history.map(m => ({ role: m.role, content: m.content }));
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, messages: payloadMessages, stream: true }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok || !res.body) {
+        const detail = await res.text().catch(() => '');
+        let message = `请求失败 (${res.status})`;
+        try {
+          const parsed = JSON.parse(detail) as { error?: { message?: string } };
+          if (parsed.error?.message) message = parsed.error.message;
+        } catch {
+          if (detail) message = detail.slice(0, 300);
+        }
+        throw new Error(message);
       }
-    };
 
-    const onRootClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (target === ta) return;
-      if (target.closest('.model, .attach, .send, .right')) return;
-      ta.focus();
-    };
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let acc = '';
 
-    const submitForm = () => {
-      const val = ta.value.trim();
-      if (!val) {
-        ta.focus();
-        return;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? ''; // 最后一行可能不完整
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) continue;
+          const data = trimmed.slice(5).trim();
+          if (data === '[DONE]') continue;
+          try {
+            const json = JSON.parse(data) as {
+              choices?: { delta?: { content?: string } }[];
+            };
+            const piece = json.choices?.[0]?.delta?.content ?? '';
+            if (piece) {
+              acc += piece;
+              const current = acc;
+              setMessages(prev =>
+                prev.map(m => (m.id === assistantId ? { ...m, content: current } : m)),
+              );
+            }
+          } catch {
+            // 忽略无法解析的心跳/空行
+          }
+        }
       }
-      // eslint-disable-next-line no-console
-      console.log('Fastshot prompt:', val);
-      // TODO: 接入真实后端 API
-      alert(`Prompt submitted:\n\n${val}\n\n(Connect your backend to handle this)`);
-      ta.value = '';
-    };
-
-    (ta as HTMLTextAreaElement & { _submit?: () => void })._submit = submitForm;
-
-    ta.addEventListener('keydown', onKeyDown);
-    root.addEventListener('click', onRootClick);
-
-    return () => {
-      ta.removeEventListener('keydown', onKeyDown);
-      root.removeEventListener('click', onRootClick);
-    };
-  }, []);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '未知错误';
+      const aborted = err instanceof DOMException && err.name === 'AbortError';
+      setMessages(prev =>
+        prev.map(m => {
+          if (m.id !== assistantId) return m;
+          if (aborted) {
+            return { ...m, content: m.content + (m.content ? '\n\n（已停止）' : '（已停止）') };
+          }
+          return { ...m, content: m.content || msg, error: !m.content };
+        }),
+      );
+    } finally {
+      setStreaming(false);
+      abortRef.current = null;
+      taRef.current?.focus();
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const ta = taRef.current;
-    if (!ta) return;
-    const submit = (ta as HTMLTextAreaElement & { _submit?: () => void })._submit;
-    submit?.();
+    void sendMessage(input);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      void sendMessage(input);
+    }
+  };
+
+  const currentModel = MODELS.find(m => m.id === model) ?? MODELS[0];
+
   return (
-    <div className="buff-ai" ref={rootRef}>
+    <div className="buff-ai">
       <div className="stage">
         <video
           className="stage-video"
@@ -93,39 +185,107 @@ export default function BuffAiPage() {
           playsInline
           src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260826_124724_bc041163-d651-425f-aea3-2acc1efc2c96.mp4"
         />
+        <div className="shade" />
         <div className="frame">
-          <main className="hero">
-            <h1 className="h1">Describe an app. We'll build it.</h1>
-            <form className="card" onSubmit={handleSubmit}>
+          <div className="chat">
+            <div className="messages" ref={scrollRef}>
+              {messages.length === 0 ? (
+                <div className="empty">
+                  <h1 className="h1">有什么问题,尽管问我</h1>
+                  <p className="sub">写作、学习、生活、工作……点一个下面的例子试试</p>
+                  <div className="suggestions">
+                    {SUGGESTIONS.map(q => (
+                      <button
+                        key={q}
+                        type="button"
+                        className="suggestion"
+                        onClick={() => sendMessage(q)}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                messages.map(m => (
+                  <div key={m.id} className={`msg msg--${m.role}`}>
+                    <div className="msg-role">{m.role === 'user' ? '我' : 'AI'}</div>
+                    <div className={`msg-bubble${m.error ? ' msg-bubble--error' : ''}`}>
+                      {m.content || (streaming && m.role === 'assistant' ? '思考中…' : '')}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <form className="composer card" ref={formRef} onSubmit={handleSubmit}>
               <textarea
+                ref={taRef}
                 className="ph"
                 rows={1}
-                ref={taRef}
-                placeholder="Build a fintech tracking app with bank level privacy and..."
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="输入你的问题,按回车发送……"
               />
-              <div className="tools">
-                <div className="right">
-                  <div className="model">
-                    <span>Sonnet 4.5</span>
+              <div className="toolbar">
+                <div className="model-select" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    className={`model-trigger${dropdownOpen ? ' is-open' : ''}`}
+                    onClick={() => setDropdownOpen(o => !o)}
+                    aria-haspopup="listbox"
+                    aria-expanded={dropdownOpen}
+                  >
+                    <span>{currentModel.label}</span>
                     <svg className="chev" viewBox="0 0 8 6" fill="currentColor" aria-hidden="true">
                       <path d="M0 0l4 6 4-6z" />
                     </svg>
-                  </div>
-                  <button className="attach" type="button" aria-label="Attach file">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                  </button>
+                  {dropdownOpen && (
+                    <div className="model-menu" role="listbox">
+                      {MODELS.map(m => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          role="option"
+                          aria-selected={m.id === model}
+                          className={`model-option${m.id === model ? ' is-selected' : ''}`}
+                          onClick={() => {
+                            setModel(m.id);
+                            setDropdownOpen(false);
+                          }}
+                        >
+                          <span className="model-option-label">{m.label}</span>
+                          <span className="model-option-hint">{m.hint}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {streaming ? (
+                  <button type="button" className="stop" onClick={stopStreaming} aria-label="停止生成">
+                    <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                      <rect x="2" y="2" width="8" height="8" rx="1.5" />
                     </svg>
                   </button>
-                  <button className="send" type="submit" aria-label="Build it">
+                ) : (
+                  <button
+                    type="submit"
+                    className="send"
+                    aria-label="发送"
+                    disabled={!input.trim()}
+                  >
                     <svg viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M6 10V2" />
                       <path d="M2.5 5.5L6 2l3.5 3.5" />
                     </svg>
                   </button>
-                </div>
+                )}
               </div>
             </form>
-          </main>
+          </div>
         </div>
       </div>
     </div>

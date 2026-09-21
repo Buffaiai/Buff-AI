@@ -1,81 +1,30 @@
 /* Reset only within buff-ai scope to avoid leaking into other pages */
-.buff-ai *, .buff-ai *::before, .buff-ai *::after { box-sizing: border-box; margin: 0; padding: 0; }
-.buff-ai button, .buff-ai input, .buff-ai textarea { font: inherit; color: inherit; background: none; border: 0; }
-.buff-ai img, .buff-ai svg { display: block; }
+.buff-ai *, .buff-ai *::before, .buff-ai *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.buff-ai button, .buff-ai textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+.buff-ai svg { display: block; }
 
 .buff-ai {
-  --u: min(0.06410256vw, 0.12400794vh);
-  --vu: 0.09920635vh;
-  --inset-top: 41;
-  --inset-bottom: 106;
-
-  --font-text: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: Inter, var(--font-text);
-
-  /* Hero */
-  --hero-gap: 51;
-  --h1-y: 323;
-  --h1-fs: 36.25;
-  --display-ls: 0.0018em;
-  --body-ls: 0.007em;
-  --w-regular: 400;
-  --w-display-wght: 410;
-  --w-display: var(--w-display-wght);
-  --w-body: var(--w-regular);
-  --w-model: var(--w-regular);
-
-  /* Composer */
-  --card-x: 425;
-  --card-y: 413;
-  --card-w: 708;
-  --card-h: 143;
-  --card-r: 26;
-  --ph-x: 452;
-  --ph-y: 446;
-  --ph-fs: 9.97;
-  --son-fs: 10.4;
-  --son-top: 15.5;
-  --chev-gap: 6.2;
-  --chev-x: 1013.5;
-  --chev-y: 522.3;
-  --att-x: 1043.2;
-  --att-y: 515.1;
-  --send-x: 1084;
-  --send-y: 507;
-  --send-d: 35;
-
-  /* easing */
-  --e-primary: cubic-bezier(.16, 1, .3, 1);
-  --e-soft: cubic-bezier(.22, 1, .36, 1);
-
   position: fixed;
   inset: 0;
-  font-family: var(--font-text);
+  font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background: #0a0d12;
   color: #fff;
   overflow: hidden;
-  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: geometricPrecision;
 }
 
-@supports (height: 100dvh) {
-  .buff-ai {
-    --u: min(0.06410256vw, 0.12400794dvh);
-    --vu: 0.09920635dvh;
-  }
-}
-@media (min-width: 1561px) {
-  .buff-ai { --inset-top: 27; --inset-bottom: 74; }
-}
-
-.buff-ai .stage {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  background: #0a0d12;
-}
+/* ===== 背景视频 + 遮罩 ===== */
+.buff-ai .stage { position: absolute; inset: 0; }
 .buff-ai .stage-video {
   position: absolute;
   inset: 0;
@@ -84,255 +33,273 @@
   object-fit: cover;
   z-index: 0;
 }
-.buff-ai .frame {
+.buff-ai .shade {
   position: absolute;
   inset: 0;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  padding:
-    calc(var(--inset-top) * var(--vu))
-    calc(225 * var(--u))
-    calc(var(--inset-bottom) * var(--vu));
+  /* 轻遮罩:保留背景视频观感,上下轻微压暗保证文字可读 */
+  background:
+    linear-gradient(180deg, rgba(10, 13, 18, .20) 0%, rgba(10, 13, 18, .08) 35%, rgba(10, 13, 18, .30) 100%);
 }
 
-/* HERO */
-.buff-ai .hero {
+/* ===== 布局框架 ===== */
+.buff-ai .frame {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  padding: clamp(16px, 3vh, 32px) clamp(14px, 4vw, 32px) clamp(12px, 2.4vh, 24px);
+}
+.buff-ai .chat {
   flex: 1;
+  width: 100%;
+  max-width: 840px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--hero-gap) * var(--vu));
-  padding-bottom: calc(4 * var(--vu));
+  min-height: 0;
+}
+
+/* ===== 消息区 ===== */
+.buff-ai .messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 3vh, 28px);
+  padding: clamp(8px, 2vh, 20px) 4px clamp(12px, 2.4vh, 22px);
+  scroll-behavior: smooth;
+}
+.buff-ai .messages::-webkit-scrollbar { width: 8px; }
+.buff-ai .messages::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .14);
+  border-radius: 4px;
+}
+
+/* 空状态 */
+.buff-ai .empty {
+  margin: auto;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
 }
 .buff-ai .h1 {
-  font-family: var(--font-display);
-  font-size: calc(var(--h1-fs) * var(--u));
-  font-weight: var(--w-display);
-  line-height: 1.10;
-  letter-spacing: var(--display-ls);
-  color: #fff;
-  font-variation-settings: "opsz" 32;
-  text-shadow: 0 calc(2 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, .30);
-  text-align: center;
-  white-space: nowrap;
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, .35);
+}
+.buff-ai .sub {
+  color: rgba(255, 255, 255, .65);
+  font-size: clamp(13px, 1.6vw, 15px);
 }
 
-/* COMPOSER CARD */
+/* 示例问题卡片 */
+.buff-ai .suggestions {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 560px;
+  width: 100%;
+  align-self: center;
+}
+.buff-ai .suggestion {
+  text-align: left;
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, .88);
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .12);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.buff-ai .suggestion:hover {
+  background: rgba(248, 178, 133, .14);
+  border-color: rgba(248, 178, 133, .55);
+  transform: translateY(-2px);
+}
+.buff-ai .suggestion:active { transform: translateY(0); }
+
+/* 单条消息 */
+.buff-ai .msg { display: flex; flex-direction: column; gap: 7px; }
+.buff-ai .msg-role {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .45);
+}
+.buff-ai .msg-bubble {
+  font-size: clamp(13.5px, 1.5vw, 15px);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, .92);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+/* 用户消息:轻微右对齐胶囊 */
+.buff-ai .msg--user { align-items: flex-end; }
+.buff-ai .msg--user .msg-bubble {
+  max-width: 92%;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .10);
+  border-radius: 14px 14px 4px 14px;
+  padding: 10px 14px;
+}
+.buff-ai .msg--assistant .msg-bubble { max-width: 100%; }
+.buff-ai .msg-bubble--error {
+  color: #ff9b9b;
+  background: rgba(255, 80, 80, .08);
+  border: 1px solid rgba(255, 80, 80, .25);
+  border-radius: 12px;
+  padding: 10px 14px;
+  max-width: 100%;
+}
+
+/* ===== 输入卡片 ===== */
 .buff-ai .card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  width: calc(var(--card-w) * var(--u));
-  height: calc(var(--card-h) * var(--u));
-  border-radius: calc(var(--card-r) * var(--u));
-  background: rgba(41, 41, 43, .955);
-  backdrop-filter: blur(calc(26 * var(--u))) saturate(112%);
-  -webkit-backdrop-filter: blur(calc(26 * var(--u))) saturate(112%);
+  flex: none;
+  border-radius: 22px;
+  background: rgba(41, 41, 43, .92);
+  backdrop-filter: blur(24px) saturate(112%);
+  -webkit-backdrop-filter: blur(24px) saturate(112%);
   box-shadow:
     inset 0 0 0 1px rgba(214, 228, 255, .14),
-    0 calc(22 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, .30);
-  margin-right: calc(3 * var(--u));
-  overflow: hidden;
+    0 18px 50px rgba(0, 0, 0, .32);
+  /* 不设 overflow:hidden,否则向上展开的模型下拉会被裁切 */
+  transition: box-shadow .18s ease;
 }
-/* textarea 聚焦时:橙色框画在 card 内边缘 */
 .buff-ai .card:focus-within {
   box-shadow:
     inset 0 0 0 2px #F8B285,
-    0 calc(22 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, .30);
+    0 18px 50px rgba(0, 0, 0, .32);
 }
 .buff-ai .ph {
-  position: relative;
-  flex: 1 1 auto;
+  display: block;
   width: 100%;
-  min-height: 0;
-  color: #fff;
-  font-size: calc(var(--ph-fs) * var(--u));
-  font-weight: 400;
-  line-height: 1.35;
-  letter-spacing: var(--body-ls);
   resize: none;
   outline: none;
+  padding: 16px 20px 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #fff;
+  max-height: 200px;
   overflow-y: auto;
-  /* 顶部/左侧对齐原占位位置,底部留出 toolbar 空间 */
-  padding:
-    calc((446 - 413) * var(--u))
-    calc(24 * var(--u))
-    calc(12 * var(--u))
-    calc((452 - 425) * var(--u));
-  z-index: 2;
 }
-.buff-ai .ph::placeholder {
-  color: #8B8C8E;
-  opacity: 1;
-}
+.buff-ai .ph::placeholder { color: #8B8C8E; opacity: 1; }
 
-/* TOOLBAR —— flex 普通流,贴 card 底部 */
-.buff-ai .tools {
-  position: relative;
-  flex: none;
-  width: 100%;
-  z-index: 3;
-  padding:
-    0
-    calc(14 * var(--u))
-    calc(12 * var(--u))
-    calc((444 - 425) * var(--u));
-}
-
-/* RIGHT CLUSTER —— flex 行,整体靠右 */
-.buff-ai .right {
-  position: static;
+/* ===== 底部工具栏 ===== */
+.buff-ai .toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: calc(14 * var(--u));
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 14px 12px;
+}
+
+/* 模型下拉 */
+.buff-ai .model-select { position: relative; }
+.buff-ai .model-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  color: #c9cacc;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.buff-ai .model-trigger:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.buff-ai .model-trigger .chev {
+  width: 8px;
+  transition: transform .18s ease;
+}
+.buff-ai .model-trigger.is-open .chev { transform: rotate(180deg); }
+
+.buff-ai .model-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  min-width: 230px;
+  background: rgba(32, 32, 34, .98);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .5);
+  padding: 6px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+}
+.buff-ai .model-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   width: 100%;
-}
-
-.buff-ai .model {
-  position: static;
-  font-size: calc(var(--son-fs) * var(--u));
-  font-weight: 400;
-  color: #98999C;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--chev-gap) * var(--u));
-  font-family: var(--font-text);
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 9px;
   cursor: pointer;
+  transition: background .13s ease;
 }
-.buff-ai .model .chev {
-  width: calc(6.8 * var(--u));
-  height: auto;
-}
+.buff-ai .model-option:hover { background: rgba(255, 255, 255, .08); }
+.buff-ai .model-option-label { font-size: 13.5px; font-weight: 500; color: #f0f0f0; }
+.buff-ai .model-option-hint { font-size: 11px; color: rgba(255, 255, 255, .45); }
+.buff-ai .model-option.is-selected { background: rgba(248, 178, 133, .14); }
+.buff-ai .model-option.is-selected .model-option-label { color: #F8B285; }
+.buff-ai .model-option.is-selected .model-option-hint::after { content: ' ✓'; }
 
-.buff-ai .attach {
-  position: static;
-  color: #A9AAAD;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-  transition: color .18s ease;
-  background: none;
-  border: 0;
-  padding: 0;
-}
-.buff-ai .attach svg {
-  width: calc(19.79 * var(--u));
-  height: auto;
-}
-.buff-ai .attach:hover { color: #fff; }
-
-.buff-ai .send {
-  position: static;
-  width: calc(var(--send-d) * var(--u));
-  height: calc(var(--send-d) * var(--u));
+/* 发送 / 停止按钮 */
+.buff-ai .send,
+.buff-ai .stop {
+  flex: none;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: linear-gradient(163deg, #FBBC94 0%, #F49D70 46%, #E88654 100%);
-  box-shadow: 0 calc(3 * var(--u)) calc(12 * var(--u)) rgba(210, 110, 60, .34);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: filter .18s ease, transform .08s ease;
   border: 0;
+  transition: filter .16s ease, transform .08s ease, background .16s ease;
 }
-.buff-ai .send svg {
-  width: calc(11.66 * var(--u));
-  height: auto;
+.buff-ai .send {
+  background: linear-gradient(163deg, #FBBC94 0%, #F49D70 46%, #E88654 100%);
+  box-shadow: 0 3px 12px rgba(210, 110, 60, .34);
 }
-.buff-ai .send:hover { filter: brightness(1.07); }
-.buff-ai .send:active { transform: scale(.95); }
-
-/* ENTRANCE ANIMATIONS */
-@keyframes e-focus        { from { opacity: 0; transform: translateY(calc(14 * var(--u))); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
-@keyframes e-panel        { from { opacity: 0; transform: translateY(calc(18 * var(--u))) scale(.985); } to { opacity: 1; transform: none; } }
-@keyframes e-populate     { from { opacity: 0; transform: translateY(calc(4 * var(--u))); } to { opacity: 1; transform: none; } }
-@keyframes e-send         { from { transform: scale(.82); } to { transform: scale(1); } }
-
-.buff-ai.anim .h1           { animation: e-focus       1.00s var(--e-primary) .30s both; will-change: transform, opacity; }
-.buff-ai.anim .card         { animation: e-panel       .90s var(--e-primary) .62s both; will-change: transform, opacity; }
-.buff-ai.anim .ph           { animation: e-populate    .50s var(--e-soft)    .88s both; }
-.buff-ai.anim .right        { animation: e-populate    .50s var(--e-soft)   1.00s both; }
-.buff-ai.anim .send         { animation: e-send        .50s var(--e-primary) 1.00s both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .buff-ai *, .buff-ai *::before, .buff-ai *::after {
-    animation-duration: .01ms !important;
-    animation-delay: 0s !important;
-    transition-duration: .01ms !important;
-  }
+.buff-ai .send svg { width: 13px; }
+.buff-ai .send:hover { filter: brightness(1.08); }
+.buff-ai .send:active { transform: scale(.94); }
+.buff-ai .send:disabled {
+  background: rgba(255, 255, 255, .12);
+  box-shadow: none;
+  cursor: not-allowed;
 }
+.buff-ai .send:disabled svg { stroke: rgba(255, 255, 255, .4); }
 
-/* TABLET */
-@media (min-width: 600px) and (max-width: 1180px) and (min-height: 600px) {
-  .buff-ai { --u: 1px; }
-  .buff-ai .frame {
-    padding: clamp(24px, 3.4vh, 44px) clamp(28px, 4.2vw, 60px) clamp(26px, 4.4vh, 56px);
-  }
-  .buff-ai .h1 { font-size: clamp(27px, 4.3vw, 44px); line-height: 1.12; white-space: normal; }
-  .buff-ai .card {
-    width: min(100%, clamp(516px, 74vw, 760px));
-    height: auto;
-    min-height: clamp(150px, 30vh, 240px);
-    margin-right: 0;
-    border-radius: clamp(17px, 2.1vw, 26px);
-  }
-  .buff-ai .ph {
-    font-size: clamp(13px, 1.35vw, 15px);
-    padding: 16px 20px 8px;
-  }
-  .buff-ai .tools { padding: 0 16px 12px; }
-  .buff-ai .right { gap: 14px; }
-  .buff-ai .model { font-size: clamp(11px, 1.2vw, 13px); }
-  .buff-ai .model .chev { width: 8px; }
-  .buff-ai .attach svg { width: 20px; }
-  .buff-ai .send { width: 38px; height: 38px; }
-  .buff-ai .send svg { width: 12px; }
+.buff-ai .stop {
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
 }
+.buff-ai .stop svg { width: 12px; height: 12px; }
+.buff-ai .stop:hover { background: rgba(255, 255, 255, .22); }
 
-/* COMPACT / MOBILE */
-@media (max-width: 599px), (max-height: 599px) and (max-width: 1180px) {
-  .buff-ai { --u: 1px; }
-  .buff-ai .frame {
-    padding:
-      max(18px, env(safe-area-inset-top))
-      max(clamp(18px, 5.2vw, 40px), env(safe-area-inset-right))
-      max(20px, env(safe-area-inset-bottom))
-      max(clamp(18px, 5.2vw, 40px), env(safe-area-inset-left));
-  }
-  .buff-ai .h1 {
-    width: 100%;
-    max-width: 15ch;
-    font-size: clamp(29px, 7.6vw, 50px);
-    line-height: 1.14;
-    letter-spacing: -.012em;
-    white-space: normal;
-  }
-  .buff-ai .card {
-    width: 100%;
-    max-width: 600px;
-    height: auto;
-    min-height: clamp(150px, 28vh, 220px);
-    margin-right: 0;
-  }
-  .buff-ai .ph {
-    font-size: clamp(13px, 3.4vw, 15px);
-    padding: 14px 16px 8px;
-  }
-  .buff-ai .tools { padding: 0 12px 10px; }
-  .buff-ai .right { gap: 12px; }
-  .buff-ai .model { font-size: clamp(11px, 2.7vw, 14px); }
-  .buff-ai .model .chev { width: 8px; }
-  .buff-ai .attach svg { width: 20px; }
-  .buff-ai .send { width: 40px; height: 40px; }
-  .buff-ai .send svg { width: 13px; }
-}
-
-@media (max-width: 1180px) and (max-height: 560px) {
-  .buff-ai .hero { gap: 16px; }
-  .buff-ai .h1 { font-size: clamp(24px, 5.4vh, 34px); }
-  .buff-ai .frame { padding-top: 10px; }
+/* ===== 小屏适配 ===== */
+@media (max-width: 599px) {
+  .buff-ai .frame { padding: 10px 10px 10px; }
+  .buff-ai .msg--user .msg-bubble { max-width: 96%; }
+  .buff-ai .model-menu { min-width: 200px; }
+  .buff-ai .suggestions { grid-template-columns: 1fr; }
 }
