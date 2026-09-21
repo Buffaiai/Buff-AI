@@ -124,9 +124,7 @@
   opacity: 0.6;
 }
 
-.nxl-links a:nth-child(2) { margin-left: calc(24.5 * var(--u)); }
-.nxl-links a:nth-child(3) { margin-left: calc(23.5 * var(--u)); }
-.nxl-links a:nth-child(4) { margin-left: calc(26 * var(--u)); }
+.nxl-links a:nth-child(n + 2) { margin-left: calc(24.5 * var(--u)); }
 
 .nxl-pill {
   display: inline-flex;
