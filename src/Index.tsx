@@ -8,7 +8,7 @@ const NAV_LINKS = [
   { label: '首页', path: '/' },
   { label: '创视界', path: 'https://aigc.buffapi.cn/' },
   { label: 'BuffAI', path: 'https://ai.buffapi.cn/' },
-  { label: 'Skill', path: '/skill' },
+  { label: 'K3试验场', path: 'https://k3.buffapi.cn' },
   { label: '关于', path: 'https://love.buffapi.cn/' },
 ];
 
