@@ -4,24 +4,10 @@ import './BuffAiPage.css';
 type Role = 'user' | 'assistant';
 type ChatMessage = { id: number; role: Role; content: string; error?: boolean };
 
-// 可用模型(按厂商分组),hint 标注特点
+// 免费模型(Agnes 定价页:$0 输入/输出)
 const MODELS = [
-  // Agnes AI
-  { id: 'agnes-2.5-flash', label: 'Agnes 2.5 Flash', hint: '免费 · 快速' },
-  { id: 'agnes-2.0-flash', label: 'Agnes 2.0 Flash', hint: '免费 · 旧版' },
-  // DeepSeek
-  { id: 'deepseek-chat', label: 'DeepSeek V3', hint: '通用对话' },
-  { id: 'deepseek-reasoner', label: 'DeepSeek R1', hint: '深度推理' },
-  // 通义千问
-  { id: 'qwen-turbo', label: 'Qwen Turbo', hint: '快速响应' },
-  { id: 'qwen-plus', label: 'Qwen Plus', hint: '均衡能力' },
-  { id: 'qwen-max', label: 'Qwen Max', hint: '最强能力' },
-  // 智谱
-  { id: 'glm-4-flash', label: 'GLM-4 Flash', hint: '免费 · 快速' },
-  { id: 'glm-4-plus', label: 'GLM-4 Plus', hint: '增强能力' },
-  // Moonshot
-  { id: 'moonshot-v1-8k', label: 'Kimi 8K', hint: '长文本' },
-  { id: 'moonshot-v1-32k', label: 'Kimi 32K', hint: '超长文本' },
+  { id: 'agnes-2.5-flash', label: 'Agnes 2.5 Flash', hint: '最新版 · 免费' },
+  { id: 'agnes-2.0-flash', label: 'Agnes 2.0 Flash', hint: '旧版 · 免费' },
 ];
 const DEFAULT_MODEL = MODELS[0].id;
 
